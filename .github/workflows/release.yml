@@ -1,0 +1,22 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal binary
+        run: |
+          clang -O2 -fobjc-arc -Wall -arch arm64 -arch x86_64 -o tetherit tetherit.m \
+            -framework Foundation -framework IOKit -framework IOUSBHost
+          mkdir TetherIt && cp tetherit TetherIt.command README.md LICENSE TetherIt/
+          zip -r TetherIt-macos.zip TetherIt
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: TetherIt-macos.zip

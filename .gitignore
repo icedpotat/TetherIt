@@ -1,0 +1,4 @@
+.DS_Store
+/tetherit
+*.o
+*.dSYM/
